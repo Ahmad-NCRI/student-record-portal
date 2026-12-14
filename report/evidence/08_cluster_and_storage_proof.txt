@@ -1,0 +1,235 @@
+=== LISTENING PORTS ===
+
+ Port Process      PID
+ ---- -------      ---
+ 3000 node.exe   13240
+ 5000 node.exe   12772
+27017 mongos.exe 18732
+27018 mongod.exe 23168
+27019 mongod.exe 30764
+27020 mongod.exe  5876
+27021 mongod.exe 28412
+27022 mongod.exe 21744
+
+
+
+=== C:\mongo-cluster FOLDERS ===
+
+Name   LastWriteTime        
+----   -------------        
+cfg1   12/04/2026 9:29:18 PM
+cfg2   12/04/2026 9:29:20 PM
+cfg3   12/04/2026 9:28:23 PM
+logs   12/04/2026 9:28:53 PM
+shard1 12/04/2026 9:28:25 PM
+shard2 12/04/2026 9:28:36 PM
+
+
+
+=== EXACT WIREDTIGER FILES FOR UniversityDB.students ===
+shard1 (27018): count=520 uri=statistics:table:collection-feec5dc9-89fd-4540-869a-e3e867524212
+
+shard2 (27022): count=480 uri=statistics:table:collection-53fc71b5-74b4-4362-9d17-049642ddde44
+
+=== CLUSTER VERIFICATION (verify-cluster.ps1) ===
+================ cfgRS (localhost:27019) ================
+[
+  {
+    _id: 0,
+    name: 'localhost:27019',
+    stateStr: 'SECONDARY',
+    health: 1
+  },
+  {
+    _id: 1,
+    name: 'localhost:27020',
+    stateStr: 'SECONDARY',
+    health: 1
+  },
+  {
+    _id: 2,
+    name: 'localhost:27021',
+    stateStr: 'PRIMARY',
+    health: 1
+  }
+]
+
+================ shard1RS (localhost:27018) ================
+[
+  {
+    _id: 0,
+    name: 'localhost:27018',
+    stateStr: 'PRIMARY',
+    health: 1
+  }
+]
+
+================ shard2RS (localhost:27022) ================
+[
+  {
+    _id: 0,
+    name: 'localhost:27022',
+    stateStr: 'PRIMARY',
+    health: 1
+  }
+]
+
+================ sh.status() via mongos (27017) ================
+shardingVersion
+{
+  _id: ObjectId('6b12d8226c26decb2f8eb90c'),
+  clusterId: ObjectId('6b12d8226c26decb2f8eb90b')
+}
+---
+shards
+[
+  {
+    _id: 'shard1RS',
+    uuid: UUID('795a4a08-5796-49ee-b87f-0fbb244f5402'),
+    host: 'shard1RS/localhost:27018',
+    topologyTime: Timestamp({ t: 1796397098, i: 44 }),
+    replSetConfigVersion: Long('1')
+  },
+  {
+    _id: 'shard2RS',
+    uuid: UUID('340c61c9-6c9c-47b0-be0b-0b59c0ed6c09'),
+    host: 'shard2RS/localhost:27022',
+    topologyTime: Timestamp({ t: 1796397099, i: 39 }),
+    replSetConfigVersion: Long('1')
+  }
+]
+---
+active mongoses
+[ { '9.0.8': 1 } ]
+---
+autosplit
+{ 'Currently enabled': 'yes' }
+---
+balancer
+{
+  'Currently enabled': 'yes',
+  'Currently running': 'no',
+  'Failed balancer rounds in last 5 attempts': 0,
+  'Migration Results for the last 24 hours': 'No recent migrations'
+}
+---
+shardedDataDistribution
+[
+  {
+    ns: 'UniversityDB.students',
+    shards: [
+      {
+        shardName: 'shard1RS',
+        numOrphanedDocs: 0,
+        numOwnedDocuments: 520,
+        ownedSizeBytes: 72280,
+        orphanedSizeBytes: 0
+      },
+      {
+        shardName: 'shard2RS',
+        numOrphanedDocs: 0,
+        numOwnedDocuments: 480,
+        ownedSizeBytes: 66720,
+        orphanedSizeBytes: 0
+      }
+    ]
+  },
+  {
+    ns: 'config.system.sessions',
+    shards: [
+      {
+        shardName: 'shard1RS',
+        numOrphanedDocs: 0,
+        numOwnedDocuments: 10,
+        ownedSizeBytes: 990,
+        orphanedSizeBytes: 0
+      }
+    ]
+  }
+]
+---
+databases
+[
+  {
+    database: { _id: 'config', primary: 'config', partitioned: true },
+    collections: {
+      'config.system.sessions': {
+        shardKey: { _id: 1 },
+        unique: false,
+        balancing: true,
+        allowMigrations: true,
+        chunkMetadata: [ { shard: 'shard1RS', nChunks: 1 } ],
+        chunks: [
+          { min: { _id: MinKey() }, max: { _id: MaxKey() }, 'on shard': 'shard1RS', 'last modified': Timestamp({ t: 1, i: 0 }) }
+        ],
+        tags: []
+      }
+    }
+  },
+  {
+    database: {
+      _id: 'UniversityDB',
+      primary: 'shard1RS',
+      version: {
+        uuid: UUID('de303dc7-3183-4b62-afef-f943c2549db1'),
+        timestamp: Timestamp({ t: 1796397099, i: 73 }),
+        lastMod: 1
+      }
+    },
+    collections: {
+      'UniversityDB.students': {
+        shardKey: { studentId: 'hashed' },
+        unique: false,
+        balancing: true,
+        allowMigrations: true,
+        chunkMetadata: [
+          { shard: 'shard1RS', nChunks: 1 },
+          { shard: 'shard2RS', nChunks: 1 }
+        ],
+        chunks: [
+          { min: { studentId: MinKey() }, max: { studentId: Long('0') }, 'on shard': 'shard2RS', 'last modified': Timestamp({ t: 1, i: 0 }) },
+          { min: { studentId: Long('0') }, max: { studentId: MaxKey() }, 'on shard': 'shard1RS', 'last modified': Timestamp({ t: 1, i: 1 }) }
+        ],
+        tags: []
+      }
+    }
+  }
+]
+
+================ UniversityDB.students Distribution ================
+Total count: 1000
+Shard shard2RS at shard2RS/localhost:27022
+{
+  data: '65KiB',
+  docs: 480,
+  chunks: 1,
+  'estimated data per chunk': '65KiB',
+  'estimated docs per chunk': 480
+}
+---
+Shard shard1RS at shard1RS/localhost:27018
+{
+  data: '70KiB',
+  docs: 520,
+  chunks: 1,
+  'estimated data per chunk': '70KiB',
+  'estimated docs per chunk': 520
+}
+---
+Totals
+{
+  data: '136KiB',
+  docs: 1000,
+  chunks: 2,
+  'Shard shard2RS': [
+    '48.01 % data',
+    '48 % docs in cluster',
+    '139B avg obj size on shard'
+  ],
+  'Shard shard1RS': [
+    '51.98 % data',
+    '52 % docs in cluster',
+    '139B avg obj size on shard'
+  ]
+}
+
